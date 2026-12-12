@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'">
+<meta name="color-scheme" content="light dark">
+<title>Tuna</title>
+<link rel="stylesheet" href="start.css">
+</head>
+<body>
+<main>
+  <h1>Tuna</h1>
+  <p id="failed" hidden>Could not reach <span id="failed-url"></span> (<span id="failed-error"></span>). <a id="retry">Retry</a></p>
+  <ul id="instances"></ul>
+  <form id="add">
+    <label for="url">Address of a Tuna instance</label>
+    <input id="url" type="text" placeholder="https://tuna.example.org" autofocus spellcheck="false">
+    <button>Open</button>
+  </form>
+</main>
+<script src="start.js"></script>
+</body>
+</html>

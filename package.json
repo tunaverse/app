@@ -1,0 +1,17 @@
+{
+  "name": "tuna-app",
+  "productName": "Tuna",
+  "version": "0.1.0",
+  "description": "A desktop app that shows a Tuna instance.",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "package": "electron-packager . --out=out --overwrite --ignore='^/(out|test|\\.github)($|/)' --app-bundle-id=org.tungo.tuna --usage-description.Microphone='Dictate to Tuna.'",
+    "test": "node test/smoke.js"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.1",
+    "electron": "45.7.0"
+  }
+}

@@ -1,0 +1,14 @@
+html { font: 15px/1.5 system-ui, sans-serif; }
+
+/* The window has no title bar, so this page is what moves it. */
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; app-region: drag; }
+main { width: min(28rem, 90vw); app-region: no-drag; }
+
+h1 { font-size: 1.4rem; margin: 0 0 1rem; }
+ul { list-style: none; padding: 0; margin: 0 0 1.5rem; }
+li { margin: 0.25rem 0; }
+label { display: block; margin-bottom: 0.25rem; }
+form { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; }
+label { grid-column: 1 / -1; }
+input, button { font: inherit; padding: 0.3rem 0.5rem; }
+#failed { color: light-dark(#a60000, #ff7f86); }

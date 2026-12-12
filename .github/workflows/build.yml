@@ -1,0 +1,57 @@
+name: Build
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            out: out/Tuna-darwin-arm64
+            program: out/Tuna-darwin-arm64/Tuna.app/Contents/MacOS/Tuna
+            file: Tuna.dmg
+          - os: ubuntu-24.04
+            out: out/Tuna-linux-x64
+            program: out/Tuna-linux-x64/Tuna
+            file: Tuna-linux-x64.tar.gz
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run package
+      - name: Test and make the disk image
+        if: runner.os == 'macOS'
+        run: |
+          codesign --force --deep --sign - ${{ matrix.out }}/Tuna.app
+          node test/smoke.js ${{ matrix.program }}
+          mkdir dmg && mv ${{ matrix.out }}/Tuna.app dmg/ && ln -s /Applications dmg/
+          cp ${{ matrix.out }}/LICENSE dmg/Electron-LICENSE.txt && cp ${{ matrix.out }}/LICENSES.chromium.html dmg/Chromium-LICENSES.html
+          hdiutil create -volname Tuna -srcfolder dmg -format UDZO Tuna.dmg
+      - name: Test and make the archive
+        if: runner.os == 'Linux'
+        run: |
+          # Chromium's sandbox needs user namespaces, which this runner's AppArmor denies to programs it has no profile for.
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          xvfb-run -a node test/smoke.js ${{ matrix.program }}
+          tar -C out -czf Tuna-linux-x64.tar.gz Tuna-linux-x64
+      - if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ matrix.file }}
+          archive: false
+      # Both jobs publish to one release, so whichever comes second uploads to it.
+      - if: startsWith(github.ref, 'refs/tags/')
+        run: gh release create "$GITHUB_REF_NAME" ${{ matrix.file }} || gh release upload "$GITHUB_REF_NAME" ${{ matrix.file }}
+        env:
+          GH_TOKEN: ${{ github.token }}
