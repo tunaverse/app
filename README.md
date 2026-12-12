@@ -1,6 +1,6 @@
 # Tuna app
 
-A desktop app for macOS and Linux that shows a [Tuna](https://github.com/tunaverse/tuna) instance in a window with no title bar. On first launch it asks for the instance's address. The Instances menu switches between saved instances, adds one, or removes the current one. The View menu has Reload, Zoom In, Zoom Out and Show Window Buttons. On Linux a right click opens the menus. Links open in the default browser.
+A desktop app for macOS and Linux that shows a [Tuna](https://github.com/tunaverse/tuna) instance. On first launch it asks for the instance's address. The Instances menu switches between saved instances, adds one, or removes the current one. The View menu has Reload, Zoom In and Zoom Out, and on macOS Title Bar, which hides the title bar, shows only the window buttons, or shows it in full. Links open in the default browser.
 
 ## Installation
 

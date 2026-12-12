@@ -8,7 +8,7 @@ const startPage = path.join(__dirname, 'start', 'start.html')
 const startURL = pathToFileURL(startPage).href
 const settingsFile = path.join(app.getPath('userData'), 'settings.json')
 
-let settings = { instances: [], current: null, windowButtons: false, bounds: { width: 1200, height: 800 } }
+let settings = { instances: [], current: null, titleBar: 'hidden', bounds: { width: 1200, height: 800 } }
 let win = null
 
 function loadSettings () {
@@ -53,16 +53,19 @@ function removeCurrentInstance () {
   else showStartPage()
 }
 
-function setWindowButtons (shown) {
-  settings.windowButtons = shown
+function setTitleBar (titleBar) {
+  const remake = titleBar === 'full' || settings.titleBar === 'full'
+  settings.titleBar = titleBar
+  settings.bounds = win.getNormalBounds()
   saveSettings()
-  if (mac) {
-    win.setWindowButtonVisibility(shown)
-  } else {
-    // Elsewhere the buttons are part of how the window is made.
+  setMenu()
+  if (remake) {
+    // A window's title bar is fixed when the window is made.
     const old = win
     createWindow()
     old.destroy()
+  } else {
+    win.setWindowButtonVisibility(titleBar === 'buttons')
   }
 }
 
@@ -72,7 +75,7 @@ function zoom (step) {
 
 function setMenu () {
   Menu.setApplicationMenu(Menu.buildFromTemplate([
-    ...(mac ? [{ label: app.name, submenu: [{ role: 'quit' }] }] : []),
+    mac ? { label: app.name, submenu: [{ role: 'quit' }] } : { label: 'File', submenu: [{ role: 'quit' }] },
     {
       label: 'Edit',
       submenu: [
@@ -91,13 +94,18 @@ function setMenu () {
         { label: 'Reload', click: () => win.webContents.reload() },
         { label: 'Zoom In', click: () => zoom(0.5) },
         { label: 'Zoom Out', click: () => zoom(-0.5) },
-        { type: 'separator' },
-        {
-          label: 'Show Window Buttons',
-          type: 'checkbox',
-          checked: settings.windowButtons,
-          click: (item) => setWindowButtons(item.checked)
-        }
+        // Elsewhere a window with no title bar has no menu bar either, so nothing could bring the title bar back.
+        ...(mac
+          ? [{ type: 'separator' }, {
+              label: 'Title Bar',
+              submenu: [['hidden', 'Hidden'], ['buttons', 'Window Buttons Only'], ['full', 'Full']].map(([titleBar, label]) => ({
+                label,
+                type: 'radio',
+                checked: settings.titleBar === titleBar,
+                click: () => setTitleBar(titleBar)
+              }))
+            }]
+          : [])
       ]
     },
     {
@@ -114,20 +122,19 @@ function setMenu () {
         })),
         ...(settings.instances.length ? [{ type: 'separator' }] : []),
         { label: 'Add Instance…', click: () => showStartPage() },
-        { label: 'Remove Current Instance', enabled: settings.current !== null, click: removeCurrentInstance },
-        ...(mac ? [] : [{ type: 'separator' }, { role: 'quit' }])
+        { label: 'Remove Current Instance', enabled: settings.current !== null, click: removeCurrentInstance }
       ]
     }
   ]))
 }
 
 function createWindow () {
+  const hidden = mac && settings.titleBar !== 'full'
   win = new BrowserWindow({
     ...settings.bounds,
-    titleBarStyle: 'hidden',
-    titleBarOverlay: mac || settings.windowButtons
+    ...(hidden ? { titleBarStyle: 'hidden', titleBarOverlay: true } : {})
   })
-  if (mac) win.setWindowButtonVisibility(settings.windowButtons)
+  if (hidden) win.setWindowButtonVisibility(settings.titleBar === 'buttons')
 
   const page = win.webContents
   const window = win
@@ -136,9 +143,6 @@ function createWindow () {
     if (isWeb(url) || url.startsWith('mailto:')) shell.openExternal(url)
     return { action: 'deny' }
   })
-
-  // Outside macOS a window with no title bar has no menu bar either.
-  if (!mac) page.on('context-menu', () => Menu.getApplicationMenu().popup({ window }))
 
   page.on('will-navigate', (event) => {
     if (!event.isMainFrame || !page.getURL().startsWith(startURL)) return

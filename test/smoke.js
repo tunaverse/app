@@ -97,6 +97,15 @@ async function main () {
     child = launch()
     await until('the instance on the next launch', pageAt(instance, 'document.getElementById("hello") !== null'))
 
+    if (process.platform === 'darwin') {
+      for (const [titleBar, overlay] of [['buttons', true], ['full', false]]) {
+        await quit(child)
+        fs.writeFileSync(path.join(dir, 'data', 'settings.json'), JSON.stringify({ ...settings(), titleBar }))
+        child = launch()
+        await until(`the instance with the title bar ${titleBar}`, pageAt(instance, `navigator.windowControlsOverlay.visible === ${overlay}`))
+      }
+    }
+
     await quit(child)
     await new Promise((resolve) => server.close(resolve))
     child = launch()
