@@ -7,7 +7,7 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "package": "electron-packager . --out=out --overwrite --ignore='^/(out|test|\\.github)($|/)' --app-bundle-id=org.tungo.tuna --usage-description.Microphone='Dictate to Tuna.'",
+    "package": "electron-packager . --out=out --overwrite --ignore='^/(out|test|\\.github|icons/Tuna\\.icon|icons/Tuna\\.icns)($|/)' --app-bundle-id=org.tungo.tuna --icon=icons/Tuna --usage-description.Microphone='Dictate to Tuna.'",
     "test": "node test/smoke.js"
   },
   "devDependencies": {

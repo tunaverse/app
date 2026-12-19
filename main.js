@@ -132,6 +132,7 @@ function createWindow () {
   const hidden = mac && settings.titleBar !== 'full'
   win = new BrowserWindow({
     ...settings.bounds,
+    icon: path.join(__dirname, 'icons', 'Tuna.png'),
     ...(hidden ? { titleBarStyle: 'hidden', titleBarOverlay: true } : {})
   })
   if (hidden) win.setWindowButtonVisibility(settings.titleBar === 'buttons')
